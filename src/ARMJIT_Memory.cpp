@@ -902,16 +902,27 @@ ARMJIT_Memory::ARMJIT_Memory(melonDS::NDS& nds) : NDS(nds)
     using type_ASharedMemory_create = int(*)(const char* name, size_t size);
     auto ASharedMemory_create = reinterpret_cast<type_ASharedMemory_create>(Platform::DynamicLibrary_LoadFunction(Libandroid, "ASharedMemory_create"));
 
+    // Both Android paths size the region before mmap. Only shm_open needs ftruncate.
     if (ASharedMemory_create)
     {
         MemoryFile = ASharedMemory_create("melondsfastmem", MemoryTotalSize);
+        if (MemoryFile < 0)
+            Log(LogLevel::Error, "ASharedMemory_create failed for fastmem (%s)", strerror(errno));
     }
     else
     {
-        int fd = open(ASHMEM_DEVICE, O_RDWR);
-        ioctl(fd, ASHMEM_SET_NAME, "melondsfastmem");
-        ioctl(fd, ASHMEM_SET_SIZE, MemoryTotalSize);
-        MemoryFile = fd;
+        MemoryFile = open(ASHMEM_DEVICE, O_RDWR);
+        if (MemoryFile < 0)
+        {
+            Log(LogLevel::Error, "Failed to open " ASHMEM_DEVICE " for fastmem (%s)", strerror(errno));
+        }
+        else
+        {
+            if (ioctl(MemoryFile, ASHMEM_SET_NAME, "melondsfastmem") < 0)
+                Log(LogLevel::Warn, "ASHMEM_SET_NAME failed for fastmem (%s)", strerror(errno));
+            if (ioctl(MemoryFile, ASHMEM_SET_SIZE, MemoryTotalSize) < 0)
+                Log(LogLevel::Error, "ASHMEM_SET_SIZE failed for fastmem (%s)", strerror(errno));
+        }
     }
 #else
     char fastmemPidName[snprintf(NULL, 0, "/melondsfastmem%d", getpid()) + 1];
@@ -922,13 +933,14 @@ ARMJIT_Memory::ARMJIT_Memory(melonDS::NDS& nds) : NDS(nds)
         Log(LogLevel::Error, "Failed to open memory using shm_open! (%s)", strerror(errno));
     }
     shm_unlink(fastmemPidName);
-#endif
     if (ftruncate(MemoryFile, MemoryTotalSize) < 0)
     {
         Log(LogLevel::Error, "Failed to allocate memory using ftruncate! (%s)", strerror(errno));
     }
+#endif
 
-    mmap(MemoryBase, MemoryTotalSize, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, MemoryFile, 0);
+    if (mmap(MemoryBase, MemoryTotalSize, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, MemoryFile, 0) == MAP_FAILED)
+        Log(LogLevel::Error, "Shared mmap failed for fastmem (%s)", strerror(errno));
 #endif
     FastMem9Start = MemoryBase+MemoryTotalSize;
     FastMem7Start = static_cast<u8*>(FastMem9Start)+AddrSpaceSize;
