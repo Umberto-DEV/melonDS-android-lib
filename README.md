@@ -8,10 +8,16 @@ app fixes its core dependency to a specific Git commit.
 <a id="changes-from-the-official-android-core"></a>
 ## What's new
 
-The comparison is against official Android core `431ab4bd`, still the upstream
-`master` checked on 6 November 2026. Native corrections are at `ac5e6ba0`;
-`2bb701ff` added the public overview. The app pins an exact core revision.
+The UD Nightly 2.2 candidate incorporates the official Android core at
+[`240e514e`](https://github.com/rafaelvcaetano/melonDS-android-lib/commit/240e514e9978a1bd3c9c50e00230075f5bf85072).
+The app pins the integrated fork commit. Older validation references below
+identify the source actually exercised in those checks.
 
+- **Compute on Mali.** [NeytotheNey's workaround, merged by Rafael Caetano](https://github.com/rafaelvcaetano/melonDS-android-lib/pull/21)
+  uses scalar counters and a prefix sum for work offsets. The indirect dispatch
+  layout stays at four 32-bit words per variant. Upstream reported a fix for
+  distorted geometry on affected Mali drivers. This does not establish a
+  performance change or compatibility with every GLES 3.2 device.
 - **Optional hostname answers for a frontend.** UD adds a disabled-by-default
   hostname-to-IPv4 override table to the built-in DNS responder. It supplies
   endpoint addresses, not a replacement system DNS resolver. The Android
