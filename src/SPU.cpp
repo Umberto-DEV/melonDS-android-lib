@@ -227,6 +227,7 @@ SPU::SPU(melonDS::NDS& nds, AudioBitDepth bitdepth, AudioInterpolation interpola
 
 SPU::~SPU()
 {
+    free(OutputBuffer);
     Platform::Mutex_Free(AudioLock);
     AudioLock = nullptr;
     blip_delete(BlipLeft);
