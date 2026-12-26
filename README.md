@@ -8,7 +8,8 @@ app fixes its core dependency to a specific Git commit.
 <a id="changes-from-the-official-android-core"></a>
 ## What's new
 
-The UD Nightly 2.2 candidate incorporates the official Android core at
+The [UD Nightly 2.2 core](https://github.com/Umberto-DEV/melonDS-android-lib/releases/tag/ud-nightly-2.2) ships inside the
+[Android APK](https://github.com/Umberto-DEV/melonDS-android/releases/tag/ud-nightly-2.2). It incorporates the official Android core at
 [`240e514e`](https://github.com/rafaelvcaetano/melonDS-android-lib/commit/240e514e9978a1bd3c9c50e00230075f5bf85072).
 The app pins the integrated fork commit. Older validation references below
 identify the source actually exercised in those checks.
@@ -18,6 +19,10 @@ identify the source actually exercised in those checks.
   layout stays at four 32-bit words per variant. Upstream reported a fix for
   distorted geometry on affected Mali drivers. This does not establish a
   performance change or compatibility with every GLES 3.2 device.
+- **Audio buffer lifetime.** Destroying a console instance now frees its SPU
+  output buffer. This matters when starting and stopping multiple sessions.
+- **Android JIT memory.** Set the shared memory size at creation. Avoid a
+  second resize operation that could fail on Android.
 - **Optional hostname answers for a frontend.** UD adds a disabled-by-default
   hostname-to-IPv4 override table to the built-in DNS responder. It supplies
   endpoint addresses, not a replacement system DNS resolver. The Android
