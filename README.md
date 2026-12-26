@@ -8,11 +8,14 @@ app fixes its core dependency to a specific Git commit.
 <a id="changes-from-the-official-android-core"></a>
 ## What's new
 
-The [UD Nightly 2.2 core](https://github.com/Umberto-DEV/melonDS-android-lib/releases/tag/ud-nightly-2.2) ships inside the
-[Android APK](https://github.com/Umberto-DEV/melonDS-android/releases/tag/ud-nightly-2.2). It incorporates the official Android core at
+The [UD Nightly APK](https://github.com/Umberto-DEV/melonDS-android/releases/latest) includes the
+[matching core](https://github.com/Umberto-DEV/melonDS-android-lib/releases/latest).
+UD 2.2.1 uses the same native source as UD 2.2, including the official Android core at
 [`240e514e`](https://github.com/rafaelvcaetano/melonDS-android-lib/commit/240e514e9978a1bd3c9c50e00230075f5bf85072).
-The app pins the integrated fork commit. Older validation references below
-identify the source actually exercised in those checks.
+To check which commit a build uses, run `git rev-parse HEAD:melonDS-android-lib`
+in the matching Android checkout. If you already have the official Nightly,
+[build Dev](https://github.com/Umberto-DEV/melonDS-android#building) to try UD alongside it.
+The two Nightly APKs use different signing keys.
 
 - **Compute on Mali.** [NeytotheNey's workaround, merged by Rafael Caetano](https://github.com/rafaelvcaetano/melonDS-android-lib/pull/21)
   uses scalar counters and a prefix sum for work offsets. The indirect dispatch
